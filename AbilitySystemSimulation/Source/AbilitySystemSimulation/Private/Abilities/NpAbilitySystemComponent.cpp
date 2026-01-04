@@ -841,22 +841,17 @@ bool UNpAbilitySystemComponent::CheckOwnerRoleChange()
 	{
 		if (GetOwner()->GetNetConnection()->OwningActor)
 		{
+			// Look for the RPC handler component created by ANpPlayerController constructor
 			RPCHandler = GetOwner()->GetNetConnection()->OwningActor->GetComponentByClass<UNetworkPredictionPlayerControllerComponent>();
+
 			if (!RPCHandler)
 			{
-				// Create and register a new component dynamically
-				RPCHandler = NewObject<UNetworkPredictionPlayerControllerComponent>(GetOwner()->GetNetConnection()->OwningActor);
-
-				if (RPCHandler)
+				// Component not found - this means the PlayerController is not using ANpPlayerController or has similar implementation.
+				// Only log on server to avoid spam
+				if (GetOwner()->GetNetConnection()->OwningActor->HasAuthority())
 				{
-					RPCHandler->SetNetAddressable();
-					RPCHandler->SetIsReplicated(true);
-					RPCHandler->RegisterComponent();
-					if (RPCHandler->bWantsInitializeComponent)
-					{
-						RPCHandler->InitializeComponent();
-					}
-					RPCHandler->Activate(true);
+					UE_LOG(LogAbilitySystem, Error, TEXT("NetworkPredictionPlayerControllerComponent not found on PlayerController '%s'. Make sure your GameMode uses ANpPlayerController as the PlayerControllerClass!"),
+						*GetOwner()->GetNetConnection()->OwningActor->GetName());
 				}
 			}
 		}
