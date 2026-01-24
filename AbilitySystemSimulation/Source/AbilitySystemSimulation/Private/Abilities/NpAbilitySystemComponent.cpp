@@ -3417,7 +3417,8 @@ void UNpAbilitySystemComponent::FinalizeCues(const FActiveCueSyncDataContainer& 
 
 	// Only Sim proxies now uses prune frames
 	float Ping = 16; // less than 16MS , meaning living above the server is very rare.
-	const AController* Controller = GetOwnerActor()->GetInstigatorController();
+	const AActor* Owner = GetOwnerActor();
+	const AController* Controller = Owner ? Owner->GetInstigatorController() : nullptr;
 	if (Controller && Controller->PlayerState)
 	{
 		Ping = FMath::Max(16,Controller->PlayerState->GetPingInMilliseconds());
